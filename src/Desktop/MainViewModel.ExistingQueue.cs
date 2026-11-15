@@ -64,7 +64,7 @@ public sealed partial class MainViewModel
     public string ExistingQueueSearch { get => _existingQueueSearch; set { Set(ref _existingQueueSearch, value); _existingQueuePage = 0; PopulateExistingQueue(); } }
     public string ExistingQueueFilter { get => _existingQueueFilter; set { Set(ref _existingQueueFilter, value); Changed(nameof(FriendlyQueueFilter)); _existingQueuePage = 0; PopulateExistingQueue(); } }
     public string ExistingQueueRemote { get => _existingQueueRemote; set { Set(ref _existingQueueRemote, value); Changed(nameof(CanRefreshOnlineQueue)); } }
-    public string ExistingQueuePageSummary => _existingQueue is null ? "No task list available yet." : $"Page {_existingQueuePage + 1} · {ExistingQueueRows.Count} shown · {FilteredExistingQueue().Length} matching of {_existingQueue.Requests.Length} tasks";
+    public string ExistingQueuePageSummary => _existingQueue is null ? "No task list available yet." : $"Newest first · Page {_existingQueuePage + 1} · {ExistingQueueRows.Count} shown · {FilteredExistingQueue().Length} matching of {_existingQueue.Requests.Length} tasks";
     public string ExistingQueueDetails => _selectedExistingQueueRow is null ? "Select an existing request to inspect its reported result and retained attempt/receipt metadata." : _selectedExistingQueueRow.Display + "\n" + _selectedExistingQueueRow.Details + "\n" + _existingHistory;
     public ExistingQueueRequest? SelectedExistingQueueRow { get => _selectedExistingQueueRow; set { Set(ref _selectedExistingQueueRow, value); _existingHistoryPage = 0; _existingHistory = "Read selected control history explicitly."; Changed(nameof(ExistingQueueDetails)); } }
 
@@ -127,9 +127,11 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Filters all observed external states and identities without changing native task selection or execution.</summary>
+    /// <summary>Filters and orders all observed tasks newest first before paging; missing dates sort last without changing dispatch.</summary>
     private ExistingQueueRequest[] FilteredExistingQueue() => (_existingQueue?.Requests ?? []).Where(value =>
-        (ExistingQueueFilter == "All" || value.State == ExistingQueueFilter) && (value.Identifier.Contains(ExistingQueueSearch, StringComparison.OrdinalIgnoreCase) || value.Title.Contains(ExistingQueueSearch, StringComparison.OrdinalIgnoreCase))).ToArray();
+        (ExistingQueueFilter == "All" || value.State == ExistingQueueFilter) && (value.Identifier.Contains(ExistingQueueSearch, StringComparison.OrdinalIgnoreCase) || value.Title.Contains(ExistingQueueSearch, StringComparison.OrdinalIgnoreCase)))
+        .OrderByDescending(value => value.SubmittedAt ?? DateTimeOffset.MinValue)
+        .ThenBy(value => value.Identifier, StringComparer.Ordinal).ThenBy(value => value.ControlCommit, StringComparer.Ordinal).ToArray();
 
     /// <summary>Clamps pagination after filtering or refresh and preserves explicit coverage for historical/completed records.</summary>
     private void PopulateExistingQueue()

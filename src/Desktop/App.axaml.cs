@@ -63,7 +63,7 @@ public partial class App : Application
                         currentProcess.Refresh();
                         await File.WriteAllTextAsync(startupReport, JsonSerializer.Serialize(new
                         {
-                            version = "0.8.0", nativeWindowCreated = window.PlatformImpl is not null,
+                            version = "0.8.1", nativeWindowCreated = window.PlatformImpl is not null,
                             milestoneTwoControlsLoaded = window.FindControl<ListBox>("ChangedFiles") is not null && window.FindControl<ListBox>("LargeFileRows") is not null,
                             applicationUpdateControlsLoaded = window.FindControl<Expander>("ApplicationUpdatesPanel") is not null,
                             existingPublisherControlsLoaded = window.FindControl<Expander>("PublisherControlPanel") is not null,

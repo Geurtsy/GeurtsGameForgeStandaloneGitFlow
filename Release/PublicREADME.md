@@ -2,11 +2,13 @@
 
 A Windows desktop app for viewing your existing Work Queue, checking what is running and waiting, and working with Git repositories. Unity is not required.
 
+**All tasks and history** is sorted by the date each task was added, newest first. Tasks without a date appear last. The waiting queue keeps submission order.
+
 ## Download
 
-**[Download the Windows installer — 0.8.0](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/download/v0.8.0/GeurtsGameForge-GitFlow-0.8.0-Setup-win-x64.exe)**
+**[Download the Windows installer — 0.8.1](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/download/v0.8.1/GeurtsGameForge-GitFlow-0.8.1-Setup-win-x64.exe)**
 
-[Latest release](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/latest) · [Portable ZIP — 0.8.0](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/download/v0.8.0/GeurtsGameForge-GitFlow-0.8.0-win-x64.zip)
+[Latest release](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/latest) · [Portable ZIP — 0.8.1](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/download/v0.8.1/GeurtsGameForge-GitFlow-0.8.1-win-x64.zip)
 
 **No GitHub account or sign-in is needed to download GitFlow or use its in-app updates.** This repository contains download information and release files. The application's source repository remains private.
 

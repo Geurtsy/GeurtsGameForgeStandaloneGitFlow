@@ -13,7 +13,7 @@
           <TextBlock Text="GeurtsGameForge" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
         <TextBlock Grid.Column="1" Text="Your local workspace" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="2" Classes="caption" Text="GitFlow 0.8.0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Classes="caption" Text="GitFlow 0.8.1" VerticalAlignment="Center" />
       </Grid>
     </Border>
     <Grid Grid.Row="1" ColumnDefinitions="215,*">

@@ -4,9 +4,9 @@ A Windows desktop app for viewing and managing your existing Work Queue, inspect
 
 ## Download and install
 
-**[Download the Windows installer — 0.8.0](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/download/v0.8.0/GeurtsGameForge-GitFlow-0.8.0-Setup-win-x64.exe)**
+**[Download the Windows installer — 0.8.1](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/download/v0.8.1/GeurtsGameForge-GitFlow-0.8.1-Setup-win-x64.exe)**
 
-[Latest release and downloads](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/latest) · [Portable ZIP — 0.8.0](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/download/v0.8.0/GeurtsGameForge-GitFlow-0.8.0-win-x64.zip)
+[Latest release and downloads](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/latest) · [Portable ZIP — 0.8.1](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads/releases/download/v0.8.1/GeurtsGameForge-GitFlow-0.8.1-win-x64.zip)
 
 The installer is attached to the separate public **Downloads** repository. Application source stays in this private repository. You do not need to download or build the source code.
 
@@ -39,6 +39,7 @@ Updates read the public Downloads feed anonymously and never query Git credentia
 
 - **Happening now** shows the current task and named checks.
 - **Waiting** shows tasks queued for processing.
+- **All tasks and history** shows newest additions first, with undated tasks last. Waiting tasks remain in submission order.
 - Expand **All tasks and history**, **Task details** or **Troubleshooting** when you need more information.
 - Queue controls require reviewing and confirming their effects. Adding a task or starting the worker can apply and publish changes under your existing settings.
 
@@ -48,7 +49,7 @@ Version 0.7.1 fixed a yellow warning that appeared on every successful queue rea
 
 The installer is unsigned. Installer installation/upgrade/removal and physical restart tests remain **not run**, at the owner's request. Compilation, focused fixture checks, hidden native startup and anonymous public download verification are recorded separately; they do not certify a physical Windows installation. Keep interrupted-update records for diagnosis.
 
-[Operational details](Docs/UserGuide.md) · [Update and recovery contract](Docs/ApplicationUpdates.md) · [0.8.0 verification](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow/blob/main/Release/Validation-0.8.0.json)
+[Operational details](Docs/UserGuide.md) · [Update and recovery contract](Docs/ApplicationUpdates.md) · [0.8.1 verification](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow/blob/main/Release/Validation-0.8.1.json)
 
 <details>
 <summary>Source and development</summary>

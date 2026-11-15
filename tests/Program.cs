@@ -101,7 +101,7 @@ internal static partial class Program
             }
             await File.WriteAllTextAsync(Path.Combine(_root, "acceptance.json"), JsonSerializer.Serialize(new
             {
-                version = "0.8.0", passed = _passed, failed = 0, visualChecksPerformed = false,
+                version = "0.8.1", passed = _passed, failed = 0, visualChecksPerformed = false,
                 operatingSystem = RuntimeInformation.OSDescription, framework = RuntimeInformation.FrameworkDescription,
                 checks = checks.Select(check => check.Name)
             }, new JsonSerializerOptions { WriteIndented = true }));
@@ -340,7 +340,12 @@ internal static partial class Program
             await GitAsync(root, "update-ref", "refs/remotes/origin/gameforge/queue/request_" + externalControl, later);
             var earlier = await ExistingControlAsync(root, new { schema = 1, id = "request_" + later, source = later, title = "Earlier queued work", state = "queued", submitted_utc = "2026-11-15T01:00:00Z" });
             await GitAsync(root, "update-ref", "refs/remotes/origin/gameforge/queue/request_" + later, earlier);
+            var olderCompleted = await ExistingControlAsync(root, new { schema = 1, id = "request_" + earlier, source = earlier, title = "Older completed work", state = "integrated", submitted_utc = "2026-11-14T00:00:00Z" });
+            await GitAsync(root, "update-ref", "refs/remotes/origin/gameforge/queue/request_" + earlier, olderCompleted);
+            var newestCompleted = await ExistingControlAsync(root, new { schema = 1, id = "request_" + olderCompleted, source = olderCompleted, title = "Newest completed work", state = "integrated", submitted_utc = "2026-11-15T03:00:00Z" });
+            await GitAsync(root, "update-ref", "refs/remotes/origin/gameforge/queue/request_" + olderCompleted, newestCompleted);
             await model.RefreshAsync();
+            Assert(model.ExistingQueueRows.Select(value => value.Title).SequenceEqual(new[] { "Newest completed work", "Later queued work", "Earlier queued work", "Older completed work", "External publisher result" }), "All tasks/history did not sort newest first with undated entries last.");
             Assert(!model.HasQueueNotice, "A resolved status problem left a stale warning visible.");
             Assert(model.PublisherStatus.Contains("configured") && model.ProcessorStatus.Contains("repairing") && model.ProcessorStatus.Contains("review"), "Publisher and exact processor phase were not independently readable.");
             Assert(model.QueueActivity.Contains("Fixing an issue") && model.QueueActivity.Contains("Reviewing a proposed fix") && !model.QueueActivity.Contains("request_"), "Plain-language activity lost phase meaning or exposed internal IDs.");
@@ -353,7 +358,7 @@ internal static partial class Program
             model.ExistingQueueSearch = "";
             model.FriendlyQueueFilter = "Completed";
             await model.RefreshAsync();
-            Assert(model.ExistingQueueFilter == "integrated" && model.ExistingQueueRows.Count == 1, "Plain-language history filter changed meaning or was reset by refresh.");
+            Assert(model.ExistingQueueFilter == "integrated" && model.ExistingQueueRows.Select(value => value.Title).SequenceEqual(new[] { "Newest completed work", "Older completed work", "External publisher result" }), "Completed history lost date order or its status filter on refresh.");
             model.ExistingQueueFilter = "All";
             model.NavigateCommand.Execute("Work Queue");
             await model.ExistingQueueActionAsync("local");

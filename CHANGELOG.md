@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 — 2026-11-15 — Date-sorted task history
+
+All tasks and history now sorts by submitted/Added date, newest first, before filtering results are paged. Undated entries appear last; equal dates use stable identifier/control ordering. Status filters and refresh retain the order. Waiting/admission order and stored task/history records are unchanged. Public distribution and source privacy boundaries remain in effect.
+
 ## 0.8.0 — 2026-11-15 — Anonymous downloads and updates; private source retained
 
 Moved the runtime update feed to the separate public Downloads repository and removed Git credential lookup/authorization from the updater. Added binary-only public packaging, source/symbol/tool exclusions, publication destination/tree/asset guards and a private transition release for 0.7.x clients. Source stays private; public automatic source archives contain download documentation only. Existing install/restart guards, queue ownership and saved data are unchanged. Installer lifecycle tests remain skipped.
