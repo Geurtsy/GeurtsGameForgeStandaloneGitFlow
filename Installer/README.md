@@ -1,0 +1,7 @@
+# Windows packaging (0.5.0)
+
+Build the standalone desktop with `Build.ps1 -Publish`. Supply an official Inno Setup 7.1.1 compiler explicitly to `Installer/Build-Installer.ps1 -Compiler <absolute ISCC.exe>`. No automatic download, install or signing occurs. Compiler 7.1.1 was evaluated in official portable mode; its displayed licensing mode and redistribution/commercial terms require review before any public/commercial distribution. No licensing certification or purchase is implied.
+
+The stable per-user application identity is `95CD8609-79BD-4C4C-980C-D4AA06258D17`. The exact generated ownership list is compiled, without wildcard deletion. `installation.pending` retains interrupted replacement/removal intent. Existing apps hold a shared lifetime installation lock; setup/removal requires exclusive quiescence and retained recovery blocks replacement. Data, providers, caches and game files are outside the payload. No auto-launch/startup/service/updater is registered.
+
+The installer embeds Windows uninstall support; `unins000.exe` is generated only by actual installation. No separate prebuilt uninstaller artifact or installed lifecycle evidence exists here. Installation/upgrade/removal tests were explicitly waived and were not run; do not install this over a working setup as a substitute for isolation. Unowned nonempty directories and older installations without this manifest require a new dedicated target. Interrupted removal that loses its ownership manifest requires manual inspection/repair; no automated cleanup is claimed.

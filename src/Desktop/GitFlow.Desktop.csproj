@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>GeurtsGameForge.GitFlow</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <ProjectReference Include="../Core/GitFlow.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Docs/ApplicationUpdates.md" Link="Docs/ApplicationUpdates.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Docs/QueueInterface.md" Link="Docs/QueueInterface.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Docs/QueueStatus.md" Link="Docs/QueueStatus.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Docs/UserGuide.md" Link="Docs/UserGuide.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Docs/ExistingWorkQueue.md" Link="Docs/ExistingWorkQueue.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Docs/QueueUnification.md" Link="Docs/QueueUnification.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Smoke/Test-CodexSmoke.ps1" Link="Smoke/Test-CodexSmoke.ps1" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../Protocol/Contract.json" Link="Protocol/Contract.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

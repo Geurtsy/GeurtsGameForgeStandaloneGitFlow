@@ -1,0 +1,11 @@
+{
+  "toolVersion": "codex-cli 0.168.0",
+  "executableSha256": "AD8296F7D95EEA56BC4BAB33CEF025EB000340A7252DDB83DD41041EBCC65D0B",
+  "schemaSha256": "4040E8389938E24430FCB123529767359B787A18DED97A70750CD5BB1FD5FDB2",
+  "stableSchemaSha256": "893CC2379D96A7F72394B69ABC2B40A5A7DA039854B211C1137DCBD26F757AFE",
+  "adapterVersion": "1.1.0",
+  "experimentalDependency": "Named permission profiles/runtime roots only; no experimental feature blanket enablement",
+  "sandbox": "mxc",
+  "policy": "gitflow-m4-policy-3",
+  "qualification": "Exact model; actual advertised exec_command file effects; no apply_patch tool assumed"
+}

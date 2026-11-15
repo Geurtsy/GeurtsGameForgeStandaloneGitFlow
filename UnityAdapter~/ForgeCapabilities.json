@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.gitflow.companion",
+  "packageVersion": "0.5.0",
+  "maturity": "local_unpublished_candidate",
+  "prerequisites": [
+    {"id":"gitflow_desktop","kind":"external_tool","detail":"Separately installed verified standalone companion, explicitly selected by the user","minimumVersion":"0.5.0","required":true}
+  ],
+  "features": [
+    {"id":"project_launcher","description":"Passive native Editor menu passes only a validated literal project selection; no queue or runtime owner","maturity":"candidate","implemented":true,"provider":"editor","operations":[],"validation":["Owning Tools/GitFlow milestone evidence; actual import/launch coverage reported separately"]}
+  ],
+  "operations": [],
+  "validation": {"unityVersion":"6000.6.8f1","scope":"Optional launch-only standalone bridge; qualification recorded in the owning checkpoint, not claimed from this declaration","unverified":["Live consumer installation","Production queue/provider behavior","Other Unity versions"]}
+}

@@ -1,0 +1,9 @@
+{
+  "name": "com.geurts.gameforge.gitflow.companion",
+  "version": "0.5.0",
+  "displayName": "Geurts Game Forge GitFlow Companion Launcher",
+  "description": "Optional passive Editor launcher for the separately installed standalone desktop. No queue, runtime host, agent, account or migration authority.",
+  "unity": "6000.6",
+  "unityRelease": "3f1",
+  "author": {"name": "Geurts Game Forge"}
+}

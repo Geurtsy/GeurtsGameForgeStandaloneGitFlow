@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="PreparePublisherFixture.py" />
+    <PackageReference Include="Avalonia.Headless" Version="12.1.6" />
+    <ProjectReference Include="../src/Desktop/GitFlow.Desktop.csproj" />
+  </ItemGroup>
+</Project>

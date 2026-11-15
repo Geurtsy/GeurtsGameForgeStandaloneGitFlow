@@ -1,0 +1,7 @@
+{
+  "name": "GeurtsGameForge.GitFlow.Companion.Editor",
+  "rootNamespace": "GeurtsGameForge.GitFlow.Companion",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

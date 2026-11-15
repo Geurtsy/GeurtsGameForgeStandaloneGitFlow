@@ -1,0 +1,327 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="GeurtsGameForge.GitFlow.Desktop.MainWindow"
+        Title="GitFlow · GeurtsGameForge" MinWidth="900" MinHeight="600"
+        Width="1320" Height="860">
+  <Grid RowDefinitions="58,*,28">
+    <Border Grid.Row="0" BorderBrush="#3B5944" BorderThickness="0,0,0,1" Padding="20,0">
+      <Grid ColumnDefinitions="220,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Background="#9DE1B0" CornerRadius="7" Padding="8,3">
+            <TextBlock Text="⑂" FontSize="23" Foreground="#153220" />
+          </Border>
+          <TextBlock Text="GeurtsGameForge" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="Your local workspace" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Classes="caption" Text="GitFlow 0.7.0" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" ColumnDefinitions="215,*">
+      <Border BorderBrush="#3B5944" BorderThickness="0,0,1,0" Padding="13,22">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="12" Margin="6,16,6,0">
+            <Border Classes="card" Padding="10">
+              <StackPanel Spacing="5">
+                <TextBlock Text="LOCAL DESKTOP" Classes="caption" />
+                <TextBlock Text="Works without Unity" />
+                <TextBlock Text="You control when work starts" FontSize="11" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <Button Classes="navigation" Content="Help" Command="{Binding NavigateCommand}" CommandParameter="Help" />
+            <Button Classes="navigation" Content="Settings" Command="{Binding NavigateCommand}" CommandParameter="Settings" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Classes="caption" Text="WORKSPACE" Margin="12,0,0,15" />
+            <Button Classes="navigation" Content="Overview" Command="{Binding NavigateCommand}" CommandParameter="Overview" />
+            <Button Classes="navigation" Content="Work Queue" Command="{Binding NavigateCommand}" CommandParameter="Work Queue" />
+            <Button Classes="navigation" Content="Changes" Command="{Binding NavigateCommand}" CommandParameter="Changes" />
+            <Button Classes="navigation" Content="Branches &amp; Worktrees" Command="{Binding NavigateCommand}" CommandParameter="Branches &amp; Worktrees" />
+            <Button Classes="navigation" Content="Large File Storage" Command="{Binding NavigateCommand}" CommandParameter="Large File Storage" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Column="1" RowDefinitions="76,Auto,*,Auto,Auto" x:Name="WorkspaceGrid">
+        <Border Grid.Row="0" BorderBrush="#3B5944" BorderThickness="0,0,0,1" Padding="22,12">
+          <Grid ColumnDefinitions="280,*,Auto,Auto" ColumnSpacing="12">
+            <StackPanel>
+              <TextBlock Classes="caption" Text="REPOSITORY" />
+              <ComboBox x:Name="RepositorySelector" ItemsSource="{Binding Repositories}" SelectedItem="{Binding SelectedRepository}"
+                        IsEnabled="{Binding CanOperate}" HorizontalAlignment="Stretch" MinHeight="31">
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{Binding Branch}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Content="Add repository" Click="AddRepository" IsEnabled="{Binding CanOperate}" VerticalAlignment="Center" />
+            <Button Grid.Column="3" Content="Refresh" Command="{Binding RefreshCommand}" VerticalAlignment="Center" Classes="primary" />
+          </Grid>
+        </Border>
+        <Border Grid.Row="1" Background="#412B27" Padding="20,12" IsVisible="{Binding HasError}">
+          <SelectableTextBlock Text="{Binding ErrorMessage}" Foreground="#FFD1C8" />
+        </Border>
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="26,24" Spacing="18"><Grid>
+            <StackPanel IsVisible="{Binding ShowOverview}" Spacing="18">
+              <TextBlock Text="WORKSPACE HEALTH" Classes="caption" />
+              <TextBlock Text="Your repository, at a glance." Classes="heading" />
+              <SelectableTextBlock Text="{Binding RepositoryPath}" />
+              <TextBlock Text="{Binding ObservationTime}" Classes="caption" />
+              <UniformGrid Columns="4">
+                <Border Classes="card" Margin="0,0,10,0"><StackPanel Spacing="10"><TextBlock Text="Working tree" /><TextBlock Text="{Binding WorkingTreeSummary}" FontSize="21" /></StackPanel></Border>
+                <Border Classes="card" Margin="0,0,10,0"><StackPanel Spacing="10"><TextBlock Text="Staged" /><TextBlock Text="{Binding StagedSummary}" FontSize="25" /></StackPanel></Border>
+                <Border Classes="card" Margin="0,0,10,0"><StackPanel Spacing="10"><TextBlock Text="Untracked" /><TextBlock Text="{Binding UntrackedSummary}" FontSize="25" /></StackPanel></Border>
+                <Border Classes="card"><StackPanel Spacing="10"><TextBlock Text="Conflicts" /><TextBlock Text="{Binding ConflictSummary}" FontSize="25" /></StackPanel></Border>
+              </UniformGrid>
+              <Border Classes="card">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Branch and repository" FontWeight="SemiBold" />
+                  <SelectableTextBlock Text="{Binding Branch}" />
+                  <SelectableTextBlock Text="{Binding Commit}" FontFamily="Consolas" FontSize="12" />
+                  <TextBlock Text="Cached default branch" Classes="caption" />
+                  <SelectableTextBlock Text="{Binding DefaultBranch}" />
+                  <TextBlock Text="{Binding TrackingSummary}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card"><StackPanel Spacing="10"><TextBlock Text="Queue health" FontWeight="SemiBold" /><SelectableTextBlock Text="{Binding QueueSummary}" /></StackPanel></Border>
+              <Border Classes="card"><StackPanel Spacing="10"><TextBlock Text="Recent local activity" FontWeight="SemiBold" /><SelectableTextBlock Text="{Binding RecentActivity}" FontSize="11" /></StackPanel></Border>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding ShowQueue}" Spacing="16">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Work Queue" Classes="heading" />
+                <Button Grid.Column="1" Content="Refresh queue" Tag="remote" Click="ExistingQueueAction" IsEnabled="{Binding CanRefreshOnlineQueue}" Classes="primary" />
+              </Grid>
+              <TextBlock Text="{Binding QueueLastChecked}" Classes="caption" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding QueueNotice}" Foreground="#EDC184" TextWrapping="Wrap" />
+              <Border x:Name="QueueRuntimePanel" Classes="card"><StackPanel Spacing="12">
+                <TextBlock Text="Happening now" FontSize="18" FontWeight="SemiBold" />
+                <SelectableTextBlock Text="{Binding QueueActivity}" FontSize="15" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CurrentWorkUpdated}" Classes="caption" TextWrapping="Wrap" />
+                <TextBlock Text="Checks" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding CheckSummary}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding ValidationChecks}"><ItemsControl.ItemTemplate><DataTemplate><Border Padding="0,6"><SelectableTextBlock Text="{Binding FriendlyDisplay}" TextWrapping="Wrap" /></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+              </StackPanel></Border>
+              <Border Classes="card"><StackPanel Spacing="12">
+                <TextBlock Text="Waiting" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding WaitingSummary}" TextWrapping="Wrap" />
+                <ListBox x:Name="WaitingQueueTasks" ItemsSource="{Binding QueuedRequests}" SelectedItem="{Binding SelectedWaitingRequest}" MaxHeight="320"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding FriendlyDisplay}" Margin="0,5" TextWrapping="Wrap" /></DataTemplate></ListBox.ItemTemplate></ListBox>
+                <TextBlock Text="Select a task, then open Task details below to learn more." Classes="caption" TextWrapping="Wrap" />
+              </StackPanel></Border>
+              <Expander x:Name="ExistingQueuePanel" Header="All tasks and history"><Border Classes="card"><StackPanel Spacing="12">
+                <TextBox PlaceholderText="Search tasks" Text="{Binding ExistingQueueSearch}" />
+                <TextBlock Text="Show status" />
+                <ComboBox ItemsSource="{Binding FriendlyQueueFilters}" SelectedItem="{Binding FriendlyQueueFilter}" />
+                <TextBlock Text="{Binding ExistingQueuePageSummary}" Classes="caption" TextWrapping="Wrap" />
+                <ListBox x:Name="ExistingQueueTasks" ItemsSource="{Binding ExistingQueueRows}" SelectedItem="{Binding SelectedExistingQueueRow}" MaxHeight="320">
+                  <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding FriendlyDisplay}" Margin="0,5" TextWrapping="Wrap" /></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <WrapPanel><Button Content="Previous page" Tag="previous" Click="ExistingQueueAction" /><Button Content="Next page" Tag="next" Click="ExistingQueueAction" /></WrapPanel>
+              </StackPanel></Border></Expander>
+              <Expander Header="Task details"><Border Classes="card"><StackPanel Spacing="12">
+                <TextBlock Text="Full task information and saved results for the selected task." TextWrapping="Wrap" />
+                <WrapPanel><Button Content="Load task history" Tag="history" Click="ExistingQueueAction" /><Button Content="Earlier history page" Tag="history_previous" Click="ExistingQueueAction" /><Button Content="Later history page" Tag="history_next" Click="ExistingQueueAction" /></WrapPanel>
+                <ScrollViewer MaxHeight="360"><SelectableTextBlock Text="{Binding ExistingQueueDetails}" TextWrapping="Wrap" FontFamily="Consolas" /></ScrollViewer>
+              </StackPanel></Border></Expander>
+              <Expander x:Name="PublisherControlPanel" Header="Manage the queue"><Border Classes="card"><StackPanel Spacing="12">
+                <TextBlock Text="Choose an action and review its effect before confirming. Starting the worker or adding a task can apply and publish changes automatically under your existing queue settings." TextWrapping="Wrap" />
+                <Expander Header="Add a task from saved changes"><StackPanel Spacing="8" Margin="0,10">
+                  <TextBox Text="{Binding PublisherTitle}" PlaceholderText="Task name" /><TextBox Text="{Binding PublisherSummary}" PlaceholderText="Describe the task and any checks already performed" AcceptsReturn="True" MinHeight="70" />
+                  <TextBlock Text="Release size: patch = small fix, minor = new feature, major = breaking change" TextWrapping="Wrap" />
+                  <ComboBox ItemsSource="{Binding PublisherSizes}" SelectedItem="{Binding PublisherSize}" />
+                  <TextBox Text="{Binding PublisherDependencies}" PlaceholderText="Optional: IDs of tasks that must finish first, separated by commas" />
+                  <TextBlock Text="Only changes already saved in a Git commit are included. Unsaved changes and new uncommitted files are left out. The worker may begin this task immediately." TextWrapping="Wrap" />
+                  <Button Content="Review adding this task" Tag="review_submit" Click="ExistingQueueAction" IsEnabled="{Binding CanOperate}" />
+                </StackPanel></Expander>
+                <WrapPanel>
+                  <Button Content="Review stopping after current task" Tag="review_graceful_stop" Click="ExistingQueueAction" IsEnabled="{Binding CanOperate}" />
+                  <Button Content="Review allowing restart" Tag="review_resume_service" Click="ExistingQueueAction" IsEnabled="{Binding CanOperate}" />
+                  <Button Content="Review starting queue worker" Tag="review_start_service" Click="ExistingQueueAction" IsEnabled="{Binding CanOperate}" />
+                </WrapPanel>
+                <SelectableTextBlock Text="{Binding PublisherActionSummary}" TextWrapping="Wrap" />
+                <Expander Header="Full action details and result"><SelectableTextBlock Text="{Binding PublisherReview}" TextWrapping="Wrap" /></Expander>
+                <StackPanel IsVisible="{Binding PublisherUsesProvider}" Spacing="8">
+                  <TextBox Text="{Binding PublisherAccount}" PlaceholderText="AI provider account or workspace to use" />
+                  <CheckBox IsChecked="{Binding PublisherUsageConfirmed}"><TextBlock Text="I authorize this account's usage and sending this repository's content for automatic AI repairs under the settings shown above." TextWrapping="Wrap" /></CheckBox>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding HasPublisherReview}" Spacing="8">
+                  <CheckBox IsChecked="{Binding PublisherConfirmed}"><TextBlock Text="I approve this action and its effects, including any automatic publication described above." TextWrapping="Wrap" /></CheckBox>
+                  <Button Content="Confirm action" Tag="execute" Click="ExistingQueueAction" IsEnabled="{Binding CanOperate}" Classes="primary" />
+                </StackPanel>
+              </StackPanel></Border></Expander>
+              <Expander Header="Troubleshooting"><Border Classes="card"><StackPanel Spacing="12">
+                <TextBlock Text="Connection and refresh" FontWeight="SemiBold" />
+                <TextBlock Text="Local refresh reads saved information. Online refresh checks the selected connection. Refreshing never starts or stops work." TextWrapping="Wrap" />
+                <WrapPanel><Button Content="Refresh saved information" Tag="local" Click="ExistingQueueAction" IsEnabled="{Binding CanOperate}" /><ComboBox ItemsSource="{Binding ExistingQueueRemotes}" SelectedItem="{Binding ExistingQueueRemote}" IsEnabled="{Binding CanOperate}" MinWidth="120" /></WrapPanel>
+                <CheckBox IsChecked="{Binding LiveQueueStatus}"><TextBlock Text="Refresh every 15 seconds while Work Queue is open" TextWrapping="Wrap" /></CheckBox>
+                <Expander Header="Worker setup"><StackPanel Spacing="8"><TextBlock Text="Python is needed only to control the existing queue worker." TextWrapping="Wrap" /><TextBox Text="{Binding PublisherPython}" PlaceholderText="Full path to python.exe" /></StackPanel></Expander>
+                <Expander Header="Technical status"><StackPanel Spacing="10">
+                  <SelectableTextBlock Text="{Binding PublisherStatus}" /><SelectableTextBlock Text="{Binding ProcessorStatus}" /><SelectableTextBlock Text="{Binding ExistingQueueStatus}" /><TextBlock Text="{Binding ValidationSummary}" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding ValidationChecks}"><ItemsControl.ItemTemplate><DataTemplate><SelectableTextBlock Text="{Binding Display}" TextWrapping="Wrap" Margin="0,5" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                  <ItemsControl ItemsSource="{Binding ProcessorChildren}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Display}" TextWrapping="Wrap" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                </StackPanel></Expander>
+              </StackPanel></Border></Expander>
+              <Expander x:Name="NativeArchivePanel" Header="Older desktop tasks (view only)"><Border Classes="card"><StackPanel Spacing="12">
+                <TextBlock Text="Your older desktop tasks and history are preserved. Viewing them does not restart them or add them to the current queue." TextWrapping="Wrap" />
+                <Button Content="Load older tasks" Tag="archive" Click="ExistingQueueAction" IsEnabled="{Binding CanOperate}" />
+                <SelectableTextBlock Text="{Binding ArchiveStatus}" TextWrapping="Wrap" />
+                <ListBox ItemsSource="{Binding ArchiveRows}" SelectedItem="{Binding SelectedArchiveRow}" MaxHeight="280"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding FriendlyDisplay}" TextWrapping="Wrap" /></DataTemplate></ListBox.ItemTemplate></ListBox>
+                <WrapPanel><Button Content="Previous tasks" Tag="archive_previous" Click="ExistingQueueAction" /><Button Content="Next tasks" Tag="archive_next" Click="ExistingQueueAction" /><Button Content="Load history" Tag="archive_history" Click="ExistingQueueAction" /><Button Content="Previous history page" Tag="archive_history_previous" Click="ExistingQueueAction" /><Button Content="Next history page" Tag="archive_history_next" Click="ExistingQueueAction" /></WrapPanel>
+                <ScrollViewer MaxHeight="400"><SelectableTextBlock Text="{Binding ArchiveDetails}" TextWrapping="Wrap" FontFamily="Consolas" /></ScrollViewer>
+              </StackPanel></Border></Expander>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding ShowChanges}" Spacing="16">
+              <TextBlock Text="Changes" Classes="heading" />
+              <TextBlock Text="{Binding RepositoryPath}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ObservationTime}" Classes="caption" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox ItemsSource="{Binding ChangeFilters}" SelectedItem="{Binding ChangeFilter}" IsEnabled="{Binding CanOperate}" MinWidth="140" />
+                <Button Content="Previous" Click="PreviousChangePage" IsEnabled="{Binding CanOperate}" />
+                <Button Content="Next" Click="NextChangePage" IsEnabled="{Binding CanOperate}" />
+              </StackPanel>
+              <TextBlock Text="{Binding PageSummary}" />
+              <TextBlock Text="Index   Working    Path (a file can belong in both staged and unstaged views)" Classes="caption" />
+              <ListBox x:Name="ChangedFiles" ItemsSource="{Binding Changes}" SelectionMode="Multiple" SelectionChanged="FileSelectionChanged" IsEnabled="{Binding CanOperate}" Height="230">
+                <ListBox.ItemTemplate><DataTemplate>
+                  <Grid ColumnDefinitions="55,55,*" Margin="3,6">
+                    <TextBlock Text="{Binding IndexStatus}" FontFamily="Consolas" />
+                    <TextBlock Grid.Column="1" Text="{Binding WorkingStatus}" FontFamily="Consolas" />
+                    <StackPanel Grid.Column="2"><TextBlock Text="{Binding Path}" TextWrapping="Wrap" /><TextBlock Text="{Binding OriginalPath}" Classes="caption" /></StackPanel>
+                  </Grid>
+                </DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+              <WrapPanel Orientation="Horizontal">
+                <Button Content="Preview working vs index" Click="PreviewWorking" IsEnabled="{Binding CanOperate}" Margin="0,0,8,8" />
+                <Button Content="Preview staged vs commit" Click="PreviewStaged" IsEnabled="{Binding CanOperate}" Margin="0,0,8,8" />
+                <Button Content="Review stage selected files" Click="ReviewStage" IsEnabled="{Binding CanOperate}" Margin="0,0,8,8" />
+                <Button Content="Review unstage selected files" Click="ReviewUnstage" IsEnabled="{Binding CanOperate}" Margin="0,0,8,8" />
+              </WrapPanel>
+              <TextBlock Text="{Binding PreviewLabel}" TextWrapping="Wrap" FontWeight="SemiBold" />
+              <ScrollViewer Height="240" HorizontalScrollBarVisibility="Auto"><SelectableTextBlock Text="{Binding PreviewText}" FontFamily="Consolas" FontSize="12" /></ScrollViewer>
+              <TextBlock Text="Commit message — the complete reviewed index will be committed" TextWrapping="Wrap" />
+              <TextBox Text="{Binding CommitMessage}" AcceptsReturn="True" MinHeight="75" IsEnabled="{Binding CanOperate}" />
+              <Button Content="Review commit staged changes" Click="ReviewCommit" IsEnabled="{Binding CanOperate}" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding ShowBranches}" Spacing="16">
+              <TextBlock Text="Branches &amp; Worktrees" Classes="heading" />
+              <TextBlock Text="Remote-tracking information is cached and may be stale. No fetch/pull runs here. Occupied branches and paths are shown in registered worktrees below." TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ObservationTime}" Classes="caption" />
+              <ItemsControl ItemsSource="{Binding Branches}"><ItemsControl.ItemTemplate><DataTemplate><SelectableTextBlock Text="{Binding}" Margin="0,3" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+              <TextBlock Text="New/existing local branch name" />
+              <TextBox Text="{Binding BranchName}" IsEnabled="{Binding CanOperate}" />
+              <TextBlock Text="Locally available base revision (resolved to an exact commit in the review)" TextWrapping="Wrap" />
+              <TextBox Text="{Binding BaseRevision}" IsEnabled="{Binding CanOperate}" />
+              <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Review create branch" Click="ReviewBranch" IsEnabled="{Binding CanOperate}" /><Button Content="Review switch branch" Click="ReviewSwitch" IsEnabled="{Binding CanOperate}" /></StackPanel>
+              <TextBlock Text="New worktree destination (must not exist); or an existing registered path for adoption" TextWrapping="Wrap" />
+              <TextBox Text="{Binding WorkspacePath}" IsEnabled="{Binding CanOperate}" />
+              <Button Content="Choose parent folder for new worktree" Click="BrowseWorkspaceParent" IsEnabled="{Binding CanOperate}" />
+              <TextBlock Text="Optional descriptive task label (no queue/task is created)" />
+              <TextBox Text="{Binding WorkspaceLabel}" IsEnabled="{Binding CanOperate}" />
+              <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Review create linked worktree" Click="ReviewWorktree" IsEnabled="{Binding CanOperate}" /><Button Content="Inspect and adopt existing worktree" Click="AdoptWorktree" IsEnabled="{Binding CanOperate}" /></StackPanel>
+              <TextBlock Text="Existing branches can be used for a new worktree only at the reviewed base and when unoccupied. Switching requires no staged, unstaged or untracked changes. Missing LFS content is inspected/materialised separately." TextWrapping="Wrap" />
+              <Button Content="Delete branch / worktree — unavailable in this milestone" IsEnabled="False" />
+              <TextBlock Text="REGISTERED WORKTREES" Classes="caption" />
+              <ItemsControl ItemsSource="{Binding Worktrees}"><ItemsControl.ItemTemplate><DataTemplate>
+                <Border Classes="card" Margin="0,0,0,10"><StackPanel Spacing="6">
+                  <SelectableTextBlock Text="{Binding Path}" /><SelectableTextBlock Text="{Binding Branch}" />
+                  <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="Locked:" /><TextBlock Text="{Binding Locked}" /><TextBlock Text="Prunable:" /><TextBlock Text="{Binding Prunable}" /></StackPanel>
+                </StackPanel></Border>
+              </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding ShowLargeFiles}" Spacing="16">
+              <TextBlock Text="Large File Storage" Classes="heading" />
+              <Button Content="Inspect current-revision LFS files" Click="InspectLargeFiles" IsEnabled="{Binding CanOperate}" />
+              <TextBlock Text="Existing remote name (blank uses the sole remote, or cached-only when none exists)" TextWrapping="Wrap" />
+              <TextBox Text="{Binding LargeRemote}" IsEnabled="{Binding CanOperate}" />
+              <ListBox x:Name="LargeFileRows" ItemsSource="{Binding LargeFiles}" SelectionMode="Multiple" IsEnabled="{Binding CanOperate}" Height="220">
+                <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="4,6"><TextBlock Text="{Binding Path}" /><TextBlock Text="{Binding Status}" Classes="caption" /><TextBlock Text="{Binding ObjectIdentifier}" FontSize="11" /></StackPanel></DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+              <Button Content="Plan selected content" Click="PlanLargeFiles" IsEnabled="{Binding CanOperate}" />
+              <SelectableTextBlock Text="{Binding LargeSummary}" />
+              <WrapPanel><Button Content="Approve use cached content — no network" Click="UseCachedLargeFiles" IsEnabled="{Binding CanMaterialise}" Margin="0,0,8,8" /><Button Content="Approve displayed missing-object download and materialisation" Click="DownloadLargeFiles" IsEnabled="{Binding CanMaterialise}" Margin="0,0,8,8" /></WrapPanel>
+              <Button Content="Prune / clear shared cache — unavailable" IsEnabled="False" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding ShowSettings}" Spacing="18" MaxWidth="750" HorizontalAlignment="Left">
+              <TextBlock Text="Settings" Classes="heading" />
+              <TextBlock Text="Local tools" FontWeight="SemiBold" />
+              <TextBlock Text="Git executable (git from PATH, or an absolute executable path)" TextWrapping="Wrap" />
+              <TextBox Text="{Binding GitExecutable}" IsEnabled="{Binding CanOperate}" MinWidth="450" />
+              <Button Content="Browse for Git executable" Click="BrowseGit" IsEnabled="{Binding CanOperate}" />
+              <TextBlock Text="Operation timeout in seconds (5–300)" />
+              <TextBox Text="{Binding TimeoutSeconds}" IsEnabled="{Binding CanOperate}" MaxWidth="160" HorizontalAlignment="Left" />
+              <TextBlock Text="Appearance" />
+              <ComboBox ItemsSource="{Binding AppearanceOptions}" SelectedItem="{Binding Appearance}" IsEnabled="{Binding CanOperate}" MinWidth="160" />
+              <Button Content="Validate and save settings" Classes="primary" Command="{Binding SaveSettingsCommand}" />
+              <TextBlock Text="{Binding GitVersion}" />
+              <Expander x:Name="ApplicationUpdatesPanel" Header="App updates" IsExpanded="True"><Border Classes="card"><StackPanel Spacing="12">
+                <TextBlock Text="{Binding ApplicationVersion, StringFormat='Installed version: {0}'}" />
+                <TextBlock Text="Updates come from the private GitFlow repository using your GitHub sign-in saved by Git for Windows." TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding ApplicationUpdateStatus}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ApplicationUpdateInstallReason}" TextWrapping="Wrap" />
+                <WrapPanel><Button x:Name="CheckApplicationUpdate" Content="Check for updates" Tag="check" Click="ApplicationUpdateAction" IsEnabled="{Binding CanOperate}" /><Button Content="Update and restart" Tag="install" Click="ApplicationUpdateAction" IsEnabled="{Binding CanInstallApplicationUpdate}" Classes="primary" /></WrapPanel>
+                <TextBlock Text="Save your settings and any form edits first. Update and restart downloads and checks the installer, closes this window, installs the update and reopens GitFlow. Settings, tasks and history are kept. Other GitFlow windows must be closed; the independent queue worker keeps running." TextWrapping="Wrap" />
+                <Expander Header="Release notes"><SelectableTextBlock Text="{Binding ApplicationUpdateNotes}" TextWrapping="Wrap" /></Expander>
+                <Expander Header="Help"><TextBlock Text="Install this version once with Setup to enable in-app updates. Click Check for updates, then Update and restart. If access is denied, sign in using Git Credential Manager for Windows with access to Geurtsy/GeurtsGameForgeStandaloneGitFlow. Updates never run on startup. If installation is interrupted, keep the update folder and run the same or a newer Setup to repair application files; your projects and settings remain separate." TextWrapping="Wrap" /></Expander>
+              </StackPanel></Border></Expander>
+              <TextBlock Text="Desktop data directory" Classes="caption" />
+              <SelectableTextBlock Text="{Binding StateDirectory}" />
+              <Expander Header="Codex — explicit connection and account actions" IsExpanded="True"><StackPanel Spacing="8">
+                <TextBlock Text="Optional official Codex App Server; normal GitFlow operation needs neither Codex nor Unity. Use the installed pinned executable. No automatic installation, model fallback, token copying or account changes. These diagnostics use a separate dedicated profile and do not configure the existing publisher." TextWrapping="Wrap" />
+                <TextBox x:Name="CodexExecutableSetting" Text="{Binding CodexExecutable}" PlaceholderText="Absolute installed codex.exe path" />
+                <Button Content="Check status / models (no model turn)" Tag="check" Click="CodexAction" IsEnabled="{Binding CanOperate}" />
+                <TextBox Text="{Binding CodexModel}" PlaceholderText="Exact model identifier from the returned catalogue" />
+                <ComboBox x:Name="CodexModelCatalogue" ItemsSource="{Binding CodexModels}" SelectedItem="{Binding CodexAdvertisedModel}" PlaceholderText="Available model identifiers" />
+                <TextBox Text="{Binding CodexReasoning}" PlaceholderText="Supported reasoning value for this model" />
+                <Button Content="Save standalone diagnostic choices" Tag="save" Click="CodexAction" IsEnabled="{Binding CanOperate}" />
+                <CheckBox IsChecked="{Binding CodexAuthConfirmed}" Content="I confirm this sign-in/sign-out affects the dedicated GitFlow provider profile" />
+                <TextBlock Text="This pinned CLI uses MXC. Check support and run explicit native verification; no administrator setup or legacy fallback is performed." TextWrapping="Wrap" />
+                <Button Content="Check MXC sandbox support" Tag="setup" Click="CodexAction" IsEnabled="{Binding CanOperate}" />
+                <WrapPanel><Button Content="Start provider device sign-in" Tag="login" Click="CodexAction" IsEnabled="{Binding CanOperate}" /><Button Content="Sign out dedicated profile" Tag="logout" Click="CodexAction" IsEnabled="{Binding CanOperate}" /></WrapPanel>
+                <SelectableTextBlock Text="{Binding CodexLoginText}" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding CodexStatus}" TextWrapping="Wrap" />
+              </StackPanel></Expander>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding ShowHelp}" Spacing="18" MaxWidth="800" HorizontalAlignment="Left">
+              <TextBlock Text="Help" Classes="heading" />
+              <TextBlock Text="1. Install Git for Windows separately, then open GitFlow. Unity and Python are not needed for this foundation." TextWrapping="Wrap" />
+              <TextBlock Text="2. Choose Add repository and select an existing checkout. Selecting a child folder registers its repository root. Bare repositories are not supported." TextWrapping="Wrap" />
+              <TextBlock Text="3. Use Refresh for current local status. Branch and worktree views show local and cached remote facts. GitFlow does not fetch remote updates automatically." TextWrapping="Wrap" />
+              <TextBlock Text="4. Open Activity log for technical events. You can resize it, filter, search, copy or export its history." TextWrapping="Wrap" />
+              <TextBlock Text="5. Set Git, timeout and appearance in Settings, then validate and save. Repositories, selection and window layout survive restarts." TextWrapping="Wrap" />
+              <TextBlock Text="Recovery: if a repository moves, restore its folder or register its new location; the missing registration is retained. If settings are damaged, close GitFlow, preserve settings.json and its backup, and restore a verified copy. A second instance using the same data directory cannot save settings." TextWrapping="Wrap" />
+              <TextBlock Text="Milestone 2: select files and prepare a review, review/trust configuration, then explicitly approve the action. Staging is whole-file, commits include the entire reviewed index, and protected/integration branches are blocked. LFS downloads require a separate exact-scope approval. Work Queue uses only the existing repository publisher; former native tasks/history are preserved in a read-only archive. Existing queue reservations block writes without being stopped." TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+          <Expander Header="Permissions for file changes" IsExpanded="False" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="10"><Button Content="Review current configuration and hooks" Click="ReviewConfiguration" IsEnabled="{Binding CanOperate}" /><SelectableTextBlock Text="{Binding TrustText}" /><Button Content="Trust the displayed configuration for this session" Click="AcceptTrust" IsEnabled="{Binding CanTrustConfiguration}" /></StackPanel>
+          </Expander>
+          <TextBlock Text="{Binding InspectionWarning}" Foreground="#EDC184" TextWrapping="Wrap" />
+          <Expander Header="Review file or branch changes" IsExpanded="{Binding CanApproveGit, Mode=OneWay}"><StackPanel Spacing="12"><SelectableTextBlock Text="{Binding ReviewText}" /><Button Content="Approve and execute this reviewed action" Click="ApproveGitAction" IsEnabled="{Binding CanApproveGit}" Classes="primary" /></StackPanel></Expander>
+          <Expander Header="File change history and recovery" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="10"><SelectableTextBlock Text="{Binding OperationHistory}" /><Button Content="Reconcile retained intents — never replay" Click="ReconcileOperations" IsEnabled="{Binding CanOperate}" /><TextBlock Text="After inspecting actual retained state, type the exact REVIEW_REQUIRED operation identifier to acknowledge it. This does not undo or retry anything." TextWrapping="Wrap" /><TextBox Text="{Binding AcknowledgeIdentifier}" /><Button Content="Acknowledge this exact inspected operation" Click="AcknowledgeOperation" IsEnabled="{Binding CanOperate}" /></StackPanel>
+          </Expander>
+          </StackPanel>
+        </ScrollViewer>
+        <GridSplitter Grid.Row="3" IsVisible="{Binding IsExpanded, ElementName=DiagnosticsPanel}" Height="6" HorizontalAlignment="Stretch" Background="#3B5944" ResizeDirection="Rows" />
+        <Expander Grid.Row="4" x:Name="DiagnosticsPanel" Header="Activity log" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <Grid RowDefinitions="Auto,Auto,*" MinHeight="100">
+          <Grid ColumnDefinitions="Auto,170,*,Auto,Auto" ColumnSpacing="10" Margin="18,10">
+            <TextBlock Text="ACTIVITY" Classes="caption" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding ConsoleLevels}" SelectedItem="{Binding ConsoleLevel}" MinHeight="28" />
+            <TextBox Grid.Column="2" Text="{Binding ConsoleSearch}" PlaceholderText="Search local events…" MinHeight="28" />
+            <Button Grid.Column="3" Content="Copy" Click="CopyDiagnostics" />
+            <Button Grid.Column="4" Content="Export…" Click="ExportDiagnostics" />
+          </Grid>
+          <TextBlock Grid.Row="1" Text="{Binding LoggingWarning}" Foreground="#EDC184" Margin="18,0" TextWrapping="Wrap" />
+          <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" Margin="18,0,18,10">
+            <SelectableTextBlock x:Name="DiagnosticConsole" Text="{Binding ConsoleText}" FontFamily="Consolas" FontSize="11" TextWrapping="NoWrap" />
+          </ScrollViewer>
+        </Grid>
+        </Expander>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="2" BorderBrush="#3B5944" BorderThickness="0,1,0,0" Padding="16,3">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding Activity}" FontSize="11" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="1" Content="Cancel current action" Command="{Binding CancelCommand}" Padding="8,0" MinHeight="20" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

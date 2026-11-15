@@ -1,0 +1,5 @@
+* text=auto eol=crlf
+
+# Preserve imported protocol snapshots and Unity-owned serialization bytes.
+/Protocol/** -text
+/UnityAdapter~/**/*.meta -text
