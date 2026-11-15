@@ -1,8 +1,10 @@
-# GitFlow 0.7.0 — operational contract
+# GitFlow 0.7.1 — operational contract
 
 ## Work Queue
 
 Select the existing game repository or any linked worktree. Work Queue automatically reads its common Git directory. Search/filter all reported states, page records, select request details and read control history. Local cached refs have unknown remote freshness; Refresh queue explicitly obtains a dated advertisement in disposable bare observation storage. History is paged from available local objects; shallow observations do not prove complete remote history. Original refs/history/artifacts remain with the owner.
+
+Routine queue scope notes remain in technical details and do not trigger the yellow warning. Actual unreadable metadata, malformed records, divergent identities and refresh failures still show attention messages. Empty cached observations retain their unknown online freshness.
 
 ## Publisher, processor and queued work
 

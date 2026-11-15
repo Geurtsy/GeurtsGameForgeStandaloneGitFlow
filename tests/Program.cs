@@ -101,7 +101,7 @@ internal static partial class Program
             }
             await File.WriteAllTextAsync(Path.Combine(_root, "acceptance.json"), JsonSerializer.Serialize(new
             {
-                version = "0.7.0", passed = _passed, failed = 0, visualChecksPerformed = false,
+                version = "0.7.1", passed = _passed, failed = 0, visualChecksPerformed = false,
                 operatingSystem = RuntimeInformation.OSDescription, framework = RuntimeInformation.FrameworkDescription,
                 checks = checks.Select(check => check.Name)
             }, new JsonSerializerOptions { WriteIndented = true }));
@@ -323,6 +323,7 @@ internal static partial class Program
             await GitAsync(root, "update-ref", "refs/remotes/origin/gameforge/queue/request_" + externalSource, externalControl);
             await model.RefreshAsync();
             Assert(model.ExistingQueueRows.Count == 1 && model.ExistingQueueRows[0].State == "integrated", "Repository refresh did not automatically discover existing completed work.");
+            Assert(model.QueueNotice.Length == 0 && !model.HasQueueNotice && model.ExistingQueueStatus.Contains("Reported outcomes only"), "Routine scope information became a warning or disappeared from technical details.");
             model.SelectedExistingQueueRow = model.ExistingQueueRows[0];
             Assert(model.ExistingQueueDetails.Contains(externalControl) && !Directory.Exists(Path.Combine(directory, "Queue")), "External task was imported into native execution or lost its exact control identity.");
             model.ExistingQueueSearch = "no such request";
@@ -331,11 +332,16 @@ internal static partial class Program
             var statusDirectory = Path.Combine(root, ".git", "gameforge_queue"); Directory.CreateDirectory(statusDirectory);
             await File.WriteAllTextAsync(Path.Combine(statusDirectory, "configuration.json"), JsonSerializer.Serialize(new { schema = 1, remote = "origin", workspace_root = Path.Combine(_root, "unstarted-publisher"), runner = "never-execute.py" }));
             await File.WriteAllTextAsync(Path.Combine(statusDirectory, "state.json"), JsonSerializer.Serialize(new { state = "repairing", request = "request_" + externalSource, phase = "review", pid = Environment.ProcessId, updated_utc = DateTimeOffset.UtcNow }));
+            await File.WriteAllTextAsync(Path.Combine(statusDirectory, "state.json"), "unreadable fixture status");
+            await model.RefreshAsync();
+            Assert(model.HasQueueNotice, "An actual unreadable processor status was hidden with informational notes.");
+            await File.WriteAllTextAsync(Path.Combine(statusDirectory, "state.json"), JsonSerializer.Serialize(new { state = "repairing", request = "request_" + externalSource, phase = "review", pid = Environment.ProcessId, updated_utc = DateTimeOffset.UtcNow }));
             var later = await ExistingControlAsync(root, new { schema = 1, id = "request_" + externalControl, source = externalControl, title = "Later queued work", state = "queued", submitted_utc = "2026-11-15T02:00:00Z" });
             await GitAsync(root, "update-ref", "refs/remotes/origin/gameforge/queue/request_" + externalControl, later);
             var earlier = await ExistingControlAsync(root, new { schema = 1, id = "request_" + later, source = later, title = "Earlier queued work", state = "queued", submitted_utc = "2026-11-15T01:00:00Z" });
             await GitAsync(root, "update-ref", "refs/remotes/origin/gameforge/queue/request_" + later, earlier);
             await model.RefreshAsync();
+            Assert(!model.HasQueueNotice, "A resolved status problem left a stale warning visible.");
             Assert(model.PublisherStatus.Contains("configured") && model.ProcessorStatus.Contains("repairing") && model.ProcessorStatus.Contains("review"), "Publisher and exact processor phase were not independently readable.");
             Assert(model.QueueActivity.Contains("Fixing an issue") && model.QueueActivity.Contains("Reviewing a proposed fix") && !model.QueueActivity.Contains("request_"), "Plain-language activity lost phase meaning or exposed internal IDs.");
             Assert(model.QueuedRequests.All(value => value.FriendlyDisplay.Contains("Waiting") && !value.FriendlyDisplay.Contains("refs/")), "Main task rows expose internal references.");

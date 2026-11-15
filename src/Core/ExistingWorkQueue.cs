@@ -20,7 +20,9 @@ public sealed record ExistingQueueRequest(string Identifier, string Title, strin
 public sealed record ExistingQueueSnapshot(string Repository, string CommonDirectory, DateTimeOffset ObservedAt,
     string Scope, ExistingQueueRequest[] Requests, string[] Remotes, string Owner, string Configuration, string[] Findings, string ObjectDirectory = "", QueueRuntimeStatus? Runtime = null)
 {
-    public string Summary => $"Existing repository queue · {Requests.Length} observed records · {Scope}\n{ObservedAt:yyyy-MM-dd HH:mm:ss zzz} · {Repository}\n{Configuration}\n{Owner}\n" + string.Join('\n', Findings);
+    /// <summary>Retains routine scope/disclaimer notes separately from actionable findings.</summary>
+    public string[] Information { get; init; } = [];
+    public string Summary => $"Existing repository queue · {Requests.Length} observed records · {Scope}\n{ObservedAt:yyyy-MM-dd HH:mm:ss zzz} · {Repository}\n{Configuration}\n{Owner}\n" + string.Join('\n', Findings.Concat(Information));
 }
 
 /// <summary>Discovers GitFlow schema-1 control refs and publisher evidence using Git object reads; never runs repository tooling or acquires its owner.</summary>
@@ -117,10 +119,11 @@ public sealed class ExistingWorkQueue(GitClient git)
             }
             catch (Exception exception) when (exception is IOException or JsonException or InvalidOperationException) { leases.Add("Lease observation unavailable; ownership unknown."); }
         }
-        if (requests.Count == 0) findings.Add(remote is null ? "No cached modern request refs found. Refresh the selected remote to check its advertised queue; this is not a confirmed empty remote queue." : "Selected remote advertised no modern request refs at this observation.");
-        findings.Add("Reported outcomes only: validation artifacts, delivered ancestry, process health and lease expiry are not independently verified. Existing owner retains all execution and publication controls.");
+        var information = new List<string>();
+        if (requests.Count == 0) information.Add(remote is null ? "No cached modern request refs found. Refresh the selected remote to check its advertised queue; this is not a confirmed empty remote queue." : "Selected remote advertised no modern request refs at this observation.");
+        information.Add("Reported outcomes only: validation artifacts, delivered ancestry, process health and lease expiry are not independently verified. Existing owner retains all execution and publication controls.");
         return new(root, common, observed, remote is null ? "local cached refs; remote freshness unknown" : "remote " + remote + " explicitly observed; exact objects retained in " + objects,
-            requests.ToArray(), remotes.ToArray(), string.Join('\n', leases.DefaultIfEmpty("No modern lease observed; owner unknown, acquisition not authorized.")) + "\n" + processor, configuration, findings.Distinct().ToArray(), objects, QueueRuntimeReader.Read(common));
+            requests.ToArray(), remotes.ToArray(), string.Join('\n', leases.DefaultIfEmpty("No modern lease observed; owner unknown, acquisition not authorized.")) + "\n" + processor, configuration, findings.Distinct().ToArray(), objects, QueueRuntimeReader.Read(common)) { Information = information.ToArray() };
     }
 
     /// <summary>Pages the selected exact control lineage from available objects, retaining explicit shallow-history limits and never fetching implicitly.</summary>

@@ -1,17 +1,60 @@
-# Geurts Game Forge Standalone GitFlow 0.7.0
+# Geurts Game Forge Standalone GitFlow
 
-Private source and releases: [Geurtsy/GeurtsGameForgeStandaloneGitFlow](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow). Settings > App updates provides explicit private-release checks and Update and restart. Install 0.7.0 with Setup once; future updates retain the same data directory and leave the independent publisher running. [Update/release contract](Docs/ApplicationUpdates.md).
+A Windows desktop app for viewing and managing your existing Work Queue, inspecting Git changes and keeping track of checks and waiting tasks. Unity is not required.
 
-Standalone Windows x64 controller for the repository's existing Work Queue. One authoritative Git-backed queue and publisher; the separate native desktop scheduler has been removed from the product assembly. Normal Git inspection and controls do not require Unity. Python is required only to invoke the existing configured publisher. Opening/closing/selecting/refreshing never starts/stops a service or approves publication/provider usage.
+## Download and install
 
-Work Queue opens with Happening now, named checks and Waiting. All tasks/history, task details, queue controls and troubleshooting are collapsed. Task rows use everyday status labels; technical identities, process lifetimes and exact check evidence remain available in details/troubleshooting. Activity log is collapsed and returns its space to the workspace. See [interface contract](Docs/QueueInterface.md) and unchanged [status semantics](Docs/QueueStatus.md).
+**[Download the Windows installer — 0.7.1](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow/releases/download/v0.7.1/GeurtsGameForge-GitFlow-0.7.1-Setup-win-x64.exe)**
 
-Work Queue discovers existing records and owner evidence through the common Git directory, including linked worktrees. Review and explicitly approve exact-source submission, graceful stop, stopped-marker resume or service start. The existing publisher retains its configuration, workspace, native service lock, shared lease, task IDs, attempts, validation and automatic publication policy. Start/submission may execute that policy after explicit confirmation; provider-enabled actions additionally require a named account/workspace and usage acknowledgement.
+[Latest release and downloads](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow/releases/latest) · [Portable ZIP — 0.7.1](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow/releases/download/v0.7.1/GeurtsGameForge-GitFlow-0.7.1-win-x64.zip)
 
-Former native SQLite files remain untouched. A read-only archive captures stable copies to inspect retained tasks, attempts, operations, processes, results, events and review history. Pending/active records are not silently cancelled, migrated or resumed. No native queue database is created, upgraded or opened by SQLite at app startup.
+The installer is attached to this repository's **Releases**. You do not need to download or build the source code.
 
-[Operational Help](Docs/UserGuide.md) · [Existing queue/control contract](Docs/ExistingWorkQueue.md) · [Unification checkpoint](Docs/QueueUnification.md). Historical M2–M5 source/evidence remains retained; its retired desktop scheduler/manual-integration controls do not describe this current workflow.
+### Requirements
 
-Launch the extracted folder's GeurtsGameForge.GitFlow.exe. Optional --select-project registers/selects only the literal existing repository. Optional --data-directory selects a separate short local data folder. Installed app data/credentials remain outside the payload; no startup updater, service or startup task is installed. Explicitly started existing publisher services continue independently after this app closes.
+- Windows 11, 64-bit.
+- [Git for Windows](https://git-scm.com/install/windows), installed separately.
+- A GitHub account with access to this **private repository** to download releases and use in-app updates. If GitHub shows 404, sign in with the invited account and accept the repository invitation. Ask the owner for access if needed.
+- Access to the Git repositories you want to use. Their Work Queue must already be configured to manage queued work.
 
-Artifacts are unsigned and unpublished. Installer lifecycle tests remain NOT RUN at the user's request. No live runner, production queue, game files or implementation publication was changed during fixture testing.
+Unity, Python and a .NET SDK are not required for ordinary Git inspection or app updates. The .NET runtime is included. Python 3.11+ is needed only to control an existing Python-based queue worker; its configuration is preserved.
+
+### First installation
+
+1. Install Git for Windows if it is not already installed.
+2. Download the Windows installer above while signed in to GitHub.
+3. Close any open GitFlow windows, then run the installer. It installs for your Windows account without requiring administrator access.
+4. Open **Geurts Game Forge GitFlow** from the Start menu.
+5. Choose **Add repository** and select an existing local Git checkout. GitFlow discovers its existing Work Queue, including linked worktrees.
+
+Installing or opening GitFlow does not start the queue worker. Settings, credentials, existing tasks and history remain separate from application binaries. The app does not migrate or replace your existing queue.
+
+### Updating later
+
+Open **Settings → App updates → Check for updates**, then choose **Update and restart** when a newer release is available. Save settings and form edits first, and close other GitFlow windows. The app downloads and verifies the installer, closes normally and reopens with the same saved data folder. The independent queue worker keeps running.
+
+Private updates use your GitHub sign-in saved by Git for Windows/Git Credential Manager. Each person needs their own account with repository access. Updates never run automatically at startup. Extracted portable copies can check releases; install with Setup once to enable in-place updates and restart.
+
+## Work Queue
+
+- **Happening now** shows the current task and named checks.
+- **Waiting** shows tasks queued for processing.
+- Expand **All tasks and history**, **Task details** or **Troubleshooting** when you need more information.
+- Queue controls require reviewing and confirming their effects. Adding a task or starting the worker can apply and publish changes under your existing settings.
+
+Version 0.7.1 fixes a yellow warning that appeared on every successful queue read. Routine scope notes now stay in technical details; actual unreadable status, malformed records and failed refreshes still produce warnings.
+
+## Status and support
+
+The installer is unsigned. Installer installation/upgrade/removal and physical restart tests remain **not run**, at the owner's request. Compilation, focused fixture checks, hidden native startup and private release download verification are recorded separately; they do not certify a physical Windows installation. Keep interrupted-update records for diagnosis.
+
+[Operational details](Docs/UserGuide.md) · [Update and recovery contract](Docs/ApplicationUpdates.md) · [0.7.1 verification](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow/blob/main/Release/Validation-0.7.1.json)
+
+<details>
+<summary>Source and development</summary>
+
+Windows source checkout: `C:/gf-standalone`. Build with .NET SDK 10 and the locked dependency files. `Build.ps1 -Only Nonvisual` runs the desktop workflow in disposable repositories. The focused existing-queue checks use `--only='Existing queue'`. See [project instructions](https://github.com/Geurtsy/GeurtsGameForgeStandaloneGitFlow/blob/main/AGENTS.md) and the [update/release contract](Docs/ApplicationUpdates.md) for publication commands, preservation boundaries and required evidence.
+
+The source originated from verified GitFlow 0.6.2. Previous milestone evidence remains in the original development checkout; current standalone release evidence is under `Release/`. The native desktop scheduler is retired. Archived former-native tasks remain viewable without being silently restarted or migrated. No public release or original Forge source publication is implied.
+
+</details>

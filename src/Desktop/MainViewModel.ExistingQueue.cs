@@ -47,6 +47,7 @@ public sealed partial class MainViewModel
     public string WaitingSummary => _existingQueue is null ? "Waiting tasks have not been checked." : QueuedRequests.Count == 0 ? "No waiting tasks in this snapshot." : $"{QueuedRequests.Count} task(s) waiting. Tasks with unmet dependencies may wait longer.";
     public string QueueLastChecked => _existingQueue is null ? "Refresh to read the queue." : $"Queue checked {_existingQueue.ObservedAt.ToLocalTime():d MMM, HH:mm:ss} · {(_existingQueue.Scope.StartsWith("local") ? "Saved local view; online changes may be missing" : "Online snapshot")}";
     public string CurrentWorkUpdated => _runtimeStatus?.UpdatedAt is { } time ? $"Worker status saved {time.ToLocalTime():d MMM, HH:mm:ss}. This is a snapshot; refresh to check for changes." : "No saved worker update time is available.";
+    public bool HasQueueNotice => QueueNotice.Length > 0;
     public string QueueNotice => _queueReadWarning.Length > 0 ? "Refresh failed. The task list below may be out of date; it does not confirm an empty queue." : (_existingQueue?.Findings.Length ?? 0) > 0 || (_runtimeStatus?.Findings.Length ?? 0) > 0 ? "Some queue information is missing or needs attention. Open troubleshooting for details." : "";
     public string CheckSummary => ValidationChecks.Count == 0 ? "No check results are available for the last reported task." : _runtimeStatus?.ReportedState == "validating" && !ValidationChecks.Any(value => value.Current) ? "The worker reports checking a task, but the exact current check could not be confirmed. Saved results are shown below." : "Checks for the last reported task. Saved results do not mean a check is still running.";
     public bool LiveQueueStatus
@@ -157,7 +158,7 @@ public sealed partial class MainViewModel
     /// <summary>Updates independent publisher/processor/waiting views without hiding them behind history filters or pagination.</summary>
     private void NotifyQueueStatus()
     {
-        foreach (var name in new[] { nameof(PublisherStatus), nameof(ProcessorStatus), nameof(QueuedSummary), nameof(ValidationSummary), nameof(QueueActivity), nameof(WaitingSummary), nameof(QueueLastChecked), nameof(CurrentWorkUpdated), nameof(QueueNotice), nameof(CheckSummary), nameof(QueueSummary) }) Changed(name);
+        foreach (var name in new[] { nameof(PublisherStatus), nameof(ProcessorStatus), nameof(QueuedSummary), nameof(ValidationSummary), nameof(QueueActivity), nameof(WaitingSummary), nameof(QueueLastChecked), nameof(CurrentWorkUpdated), nameof(QueueNotice), nameof(HasQueueNotice), nameof(CheckSummary), nameof(QueueSummary) }) Changed(name);
     }
 
     /// <summary>Keeps readable publisher/processor status independent of failed remote access and history filters.</summary>

@@ -1,6 +1,6 @@
 # Standalone GitFlow source instructions
 
-Version: 0.7.0. This repository owns the Windows desktop application, installer and private release feed. It is independent of the Unity packages and existing game publisher.
+Version: 0.7.1. This repository owns the Windows desktop application, installer and private release feed. It is independent of the Unity packages and existing game publisher.
 
 Before editing, read the authoritative GeurtsGameForge_Commandments AGENTS.md and its selected owners. Prefer ../GeurtsGameForge_Commandments/AGENTS.md; the official source is https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/AGENTS.md. On the current development machine, the verified source checkout is C:/Users/david_3oqzree/Documents/GitHub/GeurtsGameForge/.local/gitflow-commandments-reference at 069aebbfa71af45778080c1f39482765532e386d (0.75.0; freshness unknown). Do not install managed content or mix revisions to satisfy this route.
 

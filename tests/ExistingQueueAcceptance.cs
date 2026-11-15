@@ -58,7 +58,7 @@ internal static partial class Program
         await ExpectFailureAsync(() => adapter.ReadAsync(root, new ApplicationPreferences(), remote: "origin"), "Executable transport was accepted.");
         var empty = await RepositoryAsync("existing-empty");
         var none = await adapter.ReadAsync(empty, new ApplicationPreferences());
-        Assert(none.Requests.Length == 0 && none.Configuration.Contains("not found") && none.Owner.Contains("no local start/status") && none.Findings.Any(value => value.Contains("not a confirmed empty remote")), "Missing/unchecked queue was incorrectly certified empty or running.");
+        Assert(none.Requests.Length == 0 && none.Configuration.Contains("not found") && none.Owner.Contains("no local start/status") && none.Information.Any(value => value.Contains("not a confirmed empty remote")), "Missing/unchecked queue was incorrectly certified empty or running.");
     }
 
     /// <summary>Creates disposable committed control data without invoking a queue owner or provider.</summary>

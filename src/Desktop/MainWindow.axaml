@@ -13,7 +13,7 @@
           <TextBlock Text="GeurtsGameForge" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
         <TextBlock Grid.Column="1" Text="Your local workspace" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="2" Classes="caption" Text="GitFlow 0.7.0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Classes="caption" Text="GitFlow 0.7.1" VerticalAlignment="Center" />
       </Grid>
     </Border>
     <Grid Grid.Row="1" ColumnDefinitions="215,*">
@@ -90,7 +90,7 @@
                 <Button Grid.Column="1" Content="Refresh queue" Tag="remote" Click="ExistingQueueAction" IsEnabled="{Binding CanRefreshOnlineQueue}" Classes="primary" />
               </Grid>
               <TextBlock Text="{Binding QueueLastChecked}" Classes="caption" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding QueueNotice}" Foreground="#EDC184" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding QueueNotice}" IsVisible="{Binding HasQueueNotice}" Foreground="#EDC184" TextWrapping="Wrap" />
               <Border x:Name="QueueRuntimePanel" Classes="card"><StackPanel Spacing="12">
                 <TextBlock Text="Happening now" FontSize="18" FontWeight="SemiBold" />
                 <SelectableTextBlock Text="{Binding QueueActivity}" FontSize="15" TextWrapping="Wrap" />

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 — 2026-11-15 — Correct queue warnings and installer documentation
+
+Separated routine queue scope/empty-observation notes from actionable findings. The yellow notice is hidden when no real finding exists; malformed/unreadable metadata and failed refreshes remain visible, and resolved warnings clear. Added a prominent README installer download, Windows/Git/private-access prerequisites and installation/update steps for other users. Installer stays in private GitHub Releases, outside source history. Existing queue ownership, history, provider policy and updater execution are unchanged.
+
 ## 0.7.0 — 2026-11-15 — Private standalone repository and in-app updates
 
 Forked the verified 0.6.2 application source into Geurtsy/GeurtsGameForgeStandaloneGitFlow, preserving the original checkout and runtime data. Added explicit authenticated private release checks, exact installer SHA-256/size verification, credential-free download redirects, detached normal-close/install/restart handoff, startup-confirmed receipts and guarded private release publishing. No native scheduler, queue control changes, startup updater or provider usage. Installer lifecycle tests remain skipped. See Docs/ApplicationUpdates.md and Release/Validation-0.7.0.json; remote receipt records private release publication separately from consumer installation.
