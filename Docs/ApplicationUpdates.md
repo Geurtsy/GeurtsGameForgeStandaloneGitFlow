@@ -1,4 +1,31 @@
-# Application update and private release contract — 0.7.0
+# Application updates — 0.8.0
+
+## Public feed and source privacy — current contract
+
+0.8.0 supersedes the private-consumer feed described in the historical 0.7.0 section below. Source remains private in Geurtsy/GeurtsGameForgeStandaloneGitFlow. Runtime GitHubUpdates uses Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads anonymously. CheckAsync(currentVersion, cancellationToken) and DownloadAsync(release, currentVersion, directory, cancellationToken) take no credentials, run no Git credential helper and send no Authorization header. HTTP failures/rate limits never prompt sign-in or silently fall back to private access. Existing version/hash/size, redirect, cancellation and install/restart guards remain.
+
+PublicDistribution=true selects the public README and excludes development docs/smoke scripts. Packaging removes symbols from the new owned publish folder, refuses source/tools/profile files, and publishes only Setup, portable ZIP and SHA256SUMS. Verification executables and Unity adapter source stay private. Required runtime Protocol/Contract.json and third-party notices remain. Compiled runtime libraries are distributed; this is source-repository privacy, not a promise that executable behavior cannot be inspected.
+
+Publish-Release.ps1 -Target Public verifies clean committed source, exact source/artifact fingerprints, private source visibility and matching remote main. It checks that the public downloads Git tree contains only README.md and .gitattributes and uses that public documentation commit for release tags, so automatic source archives expose no application source. It uploads only three allowlisted assets and verifies their hashes before publication. -Target Private publishes identical sanitized artifacts as a 0.7.x transition feed. The private wrapper remains for compatibility. Publisher credentials are used only by the maintainer's release script, never in the application or public repository.
+
+Public distribution uses an initial 0.8.0 Setup install for users without earlier private-feed access. Existing authorized 0.7.x users can use that private transition update. After 0.8.0, downloads/updates require no GitHub account. Git for ordinary game-repository operations and optional provider accounts remain separate. Opening/startup stays offline. Physical installer lifecycle tests remain skipped at user instruction.
+
+```powershell
+./Build.ps1 -Only 'Public app updates'
+dotnet publish src/Desktop/GitFlow.Desktop.csproj -c Release -r win-x64 --self-contained true -o artifacts/0.8.0/win-x64 --no-restore -p:PublicDistribution=true -warnaserror
+dotnet publish tests/GitFlow.Acceptance.csproj -c Release -r win-x64 --self-contained true -o artifacts/0.8.0/verification-win-x64 --no-restore -warnaserror
+./Test-NativeStartup.ps1 -ReportName native-startup-0.8.0.json
+./Package-Release.ps1 -InstallerCompiler C:/gf-buildtools/Inno7.1.1/ISCC.exe
+# After validation/commit/private-main and public documentation preparation:
+./Release/Publish-Release.ps1 -Target Public -Publish
+./Release/Publish-Release.ps1 -Target Private -Publish
+# Anonymous read/download only, disposable storage, no Setup execution:
+./artifacts/0.8.0/verification-win-x64/GitFlow.Acceptance.exe --inspect-application-update 0.7.1
+```
+
+## Historical 0.7.0 private-feed contract
+
+The following describes the immutable earlier release only. Use the 0.8.0 contract above for new builds and distribution.
 
 ## Ownership and supported use
 

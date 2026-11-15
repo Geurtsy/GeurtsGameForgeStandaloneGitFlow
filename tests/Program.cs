@@ -80,7 +80,7 @@ internal static partial class Program
             ("Atomic settings, restart, exclusive ownership and damaged/future state preservation", PersistenceAsync),
             ("Redacted durable diagnostics and export", DiagnosticsAsync),
             ("Timeout, cancellation, bounded output and hidden noninteractive children", ProcessBoundariesAsync),
-            ("Private app updates, verified downloads and safe restart handoff", ApplicationUpdatesAsync),
+            ("Public app updates, verified downloads and safe restart handoff", ApplicationUpdatesAsync),
             ("Nonvisual native control construction and desktop service workflow", DesktopAsync)
         };
         checks.InsertRange(checks.Count - 1, MilestoneTwoChecks());
@@ -101,7 +101,7 @@ internal static partial class Program
             }
             await File.WriteAllTextAsync(Path.Combine(_root, "acceptance.json"), JsonSerializer.Serialize(new
             {
-                version = "0.7.1", passed = _passed, failed = 0, visualChecksPerformed = false,
+                version = "0.8.0", passed = _passed, failed = 0, visualChecksPerformed = false,
                 operatingSystem = RuntimeInformation.OSDescription, framework = RuntimeInformation.FrameworkDescription,
                 checks = checks.Select(check => check.Name)
             }, new JsonSerializerOptions { WriteIndented = true }));

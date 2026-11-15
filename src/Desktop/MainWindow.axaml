@@ -13,7 +13,7 @@
           <TextBlock Text="GeurtsGameForge" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
         <TextBlock Grid.Column="1" Text="Your local workspace" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="2" Classes="caption" Text="GitFlow 0.7.1" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Classes="caption" Text="GitFlow 0.8.0" VerticalAlignment="Center" />
       </Grid>
     </Border>
     <Grid Grid.Row="1" ColumnDefinitions="215,*">
@@ -252,13 +252,13 @@
               <TextBlock Text="{Binding GitVersion}" />
               <Expander x:Name="ApplicationUpdatesPanel" Header="App updates" IsExpanded="True"><Border Classes="card"><StackPanel Spacing="12">
                 <TextBlock Text="{Binding ApplicationVersion, StringFormat='Installed version: {0}'}" />
-                <TextBlock Text="Updates come from the private GitFlow repository using your GitHub sign-in saved by Git for Windows." TextWrapping="Wrap" />
+                <TextBlock Text="App updates are public downloads. No GitHub account or sign-in is needed. Your game repositories keep their own access settings." TextWrapping="Wrap" />
                 <SelectableTextBlock Text="{Binding ApplicationUpdateStatus}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding ApplicationUpdateInstallReason}" TextWrapping="Wrap" />
                 <WrapPanel><Button x:Name="CheckApplicationUpdate" Content="Check for updates" Tag="check" Click="ApplicationUpdateAction" IsEnabled="{Binding CanOperate}" /><Button Content="Update and restart" Tag="install" Click="ApplicationUpdateAction" IsEnabled="{Binding CanInstallApplicationUpdate}" Classes="primary" /></WrapPanel>
                 <TextBlock Text="Save your settings and any form edits first. Update and restart downloads and checks the installer, closes this window, installs the update and reopens GitFlow. Settings, tasks and history are kept. Other GitFlow windows must be closed; the independent queue worker keeps running." TextWrapping="Wrap" />
                 <Expander Header="Release notes"><SelectableTextBlock Text="{Binding ApplicationUpdateNotes}" TextWrapping="Wrap" /></Expander>
-                <Expander Header="Help"><TextBlock Text="Install this version once with Setup to enable in-app updates. Click Check for updates, then Update and restart. If access is denied, sign in using Git Credential Manager for Windows with access to Geurtsy/GeurtsGameForgeStandaloneGitFlow. Updates never run on startup. If installation is interrupted, keep the update folder and run the same or a newer Setup to repair application files; your projects and settings remain separate." TextWrapping="Wrap" /></Expander>
+                <Expander Header="Help"><TextBlock Text="Install this version once with Setup to enable in-app updates. Click Check for updates, then Update and restart. If the download service is temporarily unavailable or rate-limited, try again later. No GitHub account is required. Updates never run on startup. If installation is interrupted, keep the update folder and run the same or a newer Setup to repair application files; your projects and settings remain separate." TextWrapping="Wrap" /></Expander>
               </StackPanel></Border></Expander>
               <TextBlock Text="Desktop data directory" Classes="caption" />
               <SelectableTextBlock Text="{Binding StateDirectory}" />

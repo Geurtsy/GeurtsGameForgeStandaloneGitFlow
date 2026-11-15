@@ -10,7 +10,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
     <ProjectReference Include="../Core/GitFlow.Core.csproj" />
   </ItemGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(PublicDistribution)' != 'true'">
     <Content Include="../../README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../Docs/ApplicationUpdates.md" Link="Docs/ApplicationUpdates.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../Docs/QueueInterface.md" Link="Docs/QueueInterface.md" CopyToOutputDirectory="PreserveNewest" />
@@ -19,6 +19,11 @@
     <Content Include="../../Docs/ExistingWorkQueue.md" Link="Docs/ExistingWorkQueue.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../Docs/QueueUnification.md" Link="Docs/QueueUnification.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../Smoke/Test-CodexSmoke.ps1" Link="Smoke/Test-CodexSmoke.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PublicDistribution)' == 'true'">
+    <Content Include="../../Release/PublicREADME.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="../../Protocol/Contract.json" Link="Protocol/Contract.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

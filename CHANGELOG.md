@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — 2026-11-15 — Anonymous downloads and updates; private source retained
+
+Moved the runtime update feed to the separate public Downloads repository and removed Git credential lookup/authorization from the updater. Added binary-only public packaging, source/symbol/tool exclusions, publication destination/tree/asset guards and a private transition release for 0.7.x clients. Source stays private; public automatic source archives contain download documentation only. Existing install/restart guards, queue ownership and saved data are unchanged. Installer lifecycle tests remain skipped.
+
 ## 0.7.1 — 2026-11-15 — Correct queue warnings and installer documentation
 
 Separated routine queue scope/empty-observation notes from actionable findings. The yellow notice is hidden when no real finding exists; malformed/unreadable metadata and failed refreshes remain visible, and resolved warnings clear. Added a prominent README installer download, Windows/Git/private-access prerequisites and installation/update steps for other users. Installer stays in private GitHub Releases, outside source history. Existing queue ownership, history, provider policy and updater execution are unchanged.

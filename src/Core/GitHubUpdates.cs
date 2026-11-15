@@ -1,20 +1,18 @@
 // IMPORTANT: Follow the selected Geurts technical, automation and folder ownership instructions.
-using System.Diagnostics;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace GeurtsGameForge.GitFlow;
 
-/// <summary>Binds a stable private release to one exact installer asset and GitHub-provided digest.</summary>
+/// <summary>Binds a stable public release to one exact installer asset and GitHub-provided digest.</summary>
 public sealed record ApplicationUpdateRelease(string Version, long ReleaseIdentifier, long AssetIdentifier, string AssetName, long Size, string Sha256, string Notes);
 
-/// <summary>Reads private release metadata and downloads verified installers without persisting credentials or forwarding them to storage hosts.</summary>
+/// <summary>Reads public release metadata and downloads verified installers without credentials, Git or account access.</summary>
 public sealed class GitHubUpdates(HttpClient client)
 {
-    public const string Repository = "Geurtsy/GeurtsGameForgeStandaloneGitFlow";
+    public const string Repository = "Geurtsy/GeurtsGameForgeStandaloneGitFlow-Downloads";
     public const long MaximumInstallerSize = 512L * 1024 * 1024;
     private const string ApiRoot = "https://api.github.com/repos/" + Repository;
 
@@ -24,10 +22,10 @@ public sealed class GitHubUpdates(HttpClient client)
     /// <summary>Parses only numeric stable versions, rejecting ambiguous tags and downgrade requests.</summary>
     public static Version ParseVersion(string value) => Regex.IsMatch(value, @"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$") && Version.TryParse(value, out var parsed) ? parsed : throw new IOException("The release has an unsupported version number.");
 
-    /// <summary>Checks the fixed private repository's latest stable release using the caller's existing GitHub credential.</summary>
-    public async Task<ApplicationUpdateRelease?> CheckAsync(string currentVersion, string credential, CancellationToken cancellationToken)
+    /// <summary>Checks the public downloads repository anonymously; application source remains in a separate private repository.</summary>
+    public async Task<ApplicationUpdateRelease?> CheckAsync(string currentVersion, CancellationToken cancellationToken)
     {
-        using var document = await MetadataAsync(ApiRoot + "/releases/latest", credential, cancellationToken);
+        using var document = await MetadataAsync(ApiRoot + "/releases/latest", cancellationToken);
         return ReadRelease(document.RootElement, currentVersion);
     }
 
@@ -51,25 +49,24 @@ public sealed class GitHubUpdates(HttpClient client)
     }
 
     /// <summary>Rechecks the reviewed release and streams its exact bytes to a new staging directory; partial files are never executable installers.</summary>
-    public async Task<string> DownloadAsync(ApplicationUpdateRelease release, string currentVersion, string credential, string directory, CancellationToken cancellationToken)
+    public async Task<string> DownloadAsync(ApplicationUpdateRelease release, string currentVersion, string directory, CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); deadline.CancelAfter(TimeSpan.FromMinutes(10)); cancellationToken = deadline.Token;
-        using var metadata = await MetadataAsync(ApiRoot + "/releases/" + release.ReleaseIdentifier, credential, cancellationToken);
+        using var metadata = await MetadataAsync(ApiRoot + "/releases/" + release.ReleaseIdentifier, cancellationToken);
         if (ReadRelease(metadata.RootElement, currentVersion) != release) throw new IOException("The release changed after checking. Check for updates again.");
         RepositoryOperations.RejectLinks(directory); Directory.CreateDirectory(directory);
         var partial = Path.Combine(directory, release.AssetName + ".partial"); var destination = Path.Combine(directory, release.AssetName);
         if (destination.Length > 259 || File.Exists(destination) || File.Exists(partial)) throw new IOException("Choose fresh, short update storage.");
-        var address = new Uri(ApiRoot + "/releases/assets/" + release.AssetIdentifier); var authenticated = true;
+        var address = new Uri(ApiRoot + "/releases/assets/" + release.AssetIdentifier);
         for (var redirects = 0; redirects < 5; redirects++)
         {
-            using var request = Request(address.ToString(), authenticated ? credential : null, "application/octet-stream");
+            using var request = Request(address.ToString(), "application/octet-stream");
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             if (response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.MovedPermanently or HttpStatusCode.TemporaryRedirect or HttpStatusCode.PermanentRedirect)
             {
                 var location = response.Headers.Location ?? throw new IOException("The installer download returned no location.");
                 address = location.IsAbsoluteUri ? location : new Uri(address, location);
                 if (address.Scheme != "https" || address.UserInfo.Length > 0 || address.Port != 443 || address.Host is not ("release-assets.githubusercontent.com" or "objects.githubusercontent.com" or "github.com")) throw new IOException("The installer download redirected to an unsupported host.");
-                authenticated = false; // Credentials belong to api.github.com, never to signed storage URLs.
                 continue;
             }
             RequireSuccess(response);
@@ -93,10 +90,10 @@ public sealed class GitHubUpdates(HttpClient client)
     }
 
     /// <summary>Reads bounded GitHub metadata without exposing response bodies or credential-bearing URLs in failures.</summary>
-    private async Task<JsonDocument> MetadataAsync(string address, string credential, CancellationToken cancellationToken)
+    private async Task<JsonDocument> MetadataAsync(string address, CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); deadline.CancelAfter(TimeSpan.FromSeconds(30)); cancellationToken = deadline.Token;
-        using var request = Request(address, credential, "application/vnd.github+json");
+        using var request = Request(address, "application/vnd.github+json");
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken); RequireSuccess(response);
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken); using var memory = new MemoryStream();
         var buffer = new byte[8192]; int read;
@@ -104,50 +101,21 @@ public sealed class GitHubUpdates(HttpClient client)
         return JsonDocument.Parse(memory.ToArray());
     }
 
-    /// <summary>Places authorization on one API request, never on a shared HTTP client's default headers.</summary>
-    private static HttpRequestMessage Request(string address, string? credential, string accept)
+    /// <summary>Creates an anonymous request; application updates never query or send stored account credentials.</summary>
+    private static HttpRequestMessage Request(string address, string accept)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, address);
         request.Headers.UserAgent.ParseAdd("GeurtsGameForge-GitFlow-Updater/1.0"); request.Headers.Accept.ParseAdd(accept);
         request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
-        if (credential is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
         return request;
     }
 
-    /// <summary>Reports private-access and service failures without treating unavailable releases as up-to-date.</summary>
+    /// <summary>Reports public-feed and service failures without treating unavailable releases as up-to-date.</summary>
     private static void RequireSuccess(HttpResponseMessage response)
     {
         if (response.IsSuccessStatusCode) return;
         throw new IOException(response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
-            ? "Cannot read the private update release. Check your GitHub sign-in and repository access; a stable release must also be published."
+            ? "The public update service is unavailable or temporarily rate-limited. No GitHub sign-in is needed; try again later."
             : "GitHub update request failed (HTTP " + (int)response.StatusCode + "). Try again later.");
-    }
-}
-
-/// <summary>Uses the existing Git credential helper noninteractively, keeping its secret only in process memory.</summary>
-public static class GitHubUpdateCredentials
-{
-    /// <summary>Reads GitHub authentication outside all game repositories; no sign-in, config write or token persistence occurs.</summary>
-    public static async Task<string> ReadAsync(string gitExecutable, string directory, CancellationToken cancellationToken)
-    {
-        Directory.CreateDirectory(directory); RepositoryOperations.RejectLinks(directory);
-        var start = new ProcessStartInfo(gitExecutable) { WorkingDirectory = directory, UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        foreach (var argument in new[] { "-c", "credential.interactive=never", "credential", "fill" }) start.ArgumentList.Add(argument);
-        start.Environment["GIT_TERMINAL_PROMPT"] = "0"; start.Environment["GCM_INTERACTIVE"] = "Never";
-        // Do not inherit a selected repository's Git command context into credential lookup.
-        foreach (var name in start.Environment.Keys.Where(name => name.StartsWith("GIT_", StringComparison.Ordinal) && name != "GIT_TERMINAL_PROMPT").ToArray()) start.Environment.Remove(name);
-        start.Environment["GIT_CEILING_DIRECTORIES"] = Path.GetFullPath(directory);
-        using var process = Process.Start(start) ?? throw new IOException("Git could not read your GitHub sign-in.");
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken); deadline.CancelAfter(TimeSpan.FromSeconds(30));
-        var output = process.StandardOutput.ReadToEndAsync(deadline.Token); var error = process.StandardError.ReadToEndAsync(deadline.Token);
-        try
-        {
-            await process.StandardInput.WriteAsync("protocol=https\nhost=github.com\npath=" + GitHubUpdates.Repository + ".git\n\n"); process.StandardInput.Close();
-            await process.WaitForExitAsync(deadline.Token); var values = (await output).Split('\n'); await error;
-            var password = values.FirstOrDefault(value => value.StartsWith("password=", StringComparison.Ordinal))?[9..].TrimEnd('\r');
-            if (process.ExitCode != 0 || string.IsNullOrWhiteSpace(password)) throw new IOException("No GitHub sign-in is available to Git. Sign in with Git Credential Manager for Windows, with access to the private GitFlow repository, then check again.");
-            return password;
-        }
-        catch { if (!process.HasExited) process.Kill(true); throw; }
     }
 }

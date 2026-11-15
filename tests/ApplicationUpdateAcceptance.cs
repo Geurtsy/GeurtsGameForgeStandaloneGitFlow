@@ -7,21 +7,20 @@ using GeurtsGameForge.GitFlow;
 
 internal static partial class Program
 {
-    /// <summary>Verifies the actual private release transport in fresh disposable storage, without launching any downloaded file.</summary>
+    /// <summary>Verifies the actual anonymous public release transport in fresh disposable storage, without launching any downloaded file.</summary>
     private static async Task<int> InspectApplicationUpdateAsync(string[] arguments)
     {
         if (arguments.Length != 2) throw new ArgumentException("Use --inspect-application-update CURRENT_VERSION.");
         var directory = Path.Combine(Path.GetTempPath(), "gitflow-update-" + Guid.NewGuid().ToString("N")[..10]); Directory.CreateDirectory(directory);
         using var client = GitHubUpdates.CreateClient(); var updates = new GitHubUpdates(client);
-        var credential = await GitHubUpdateCredentials.ReadAsync("git", directory, CancellationToken.None);
-        var release = await updates.CheckAsync(arguments[1], credential, CancellationToken.None);
-        var installer = release is null ? null : await updates.DownloadAsync(release, arguments[1], credential, Path.Combine(directory, "download"), CancellationToken.None);
+        var release = await updates.CheckAsync(arguments[1], CancellationToken.None);
+        var installer = release is null ? null : await updates.DownloadAsync(release, arguments[1], Path.Combine(directory, "download"), CancellationToken.None);
         var report = new { repository = GitHubUpdates.Repository, currentVersion = arguments[1], release, installer, installerExecuted = false, fixture = directory, observedAt = DateTimeOffset.UtcNow };
-        await File.WriteAllTextAsync(Path.Combine(directory, "private-update-read.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+        await File.WriteAllTextAsync(Path.Combine(directory, "public-update-read.json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine(JsonSerializer.Serialize(new { fixture = directory, release = release?.Version, downloadedAndVerified = installer is not null, installerExecuted = false })); return 0;
     }
 
-    /// <summary>Exercises private-download authorization, exact asset verification and safe handoff failures without installing software or using real credentials.</summary>
+    /// <summary>Exercises anonymous-download boundaries, exact asset verification and safe handoff failures without installing software or using real credentials.</summary>
     private static async Task ApplicationUpdatesAsync()
     {
         var directory = Path.Combine(_root, "updates"); Directory.CreateDirectory(directory);
@@ -33,7 +32,7 @@ internal static partial class Program
             await Task.Yield(); cancellationToken.ThrowIfCancellationRequested();
             if (request.RequestUri!.Host == "api.github.com")
             {
-                Assert(request.Headers.Authorization?.Parameter == "synthetic_credential", "Private API did not receive the intended fixture credential.");
+                Assert(request.Headers.Authorization is null, "Anonymous update API received an account credential.");
                 if (request.RequestUri.AbsolutePath.EndsWith("assets/21")) return new HttpResponseMessage(HttpStatusCode.Redirect) { Headers = { Location = new Uri("https://release-assets.githubusercontent.com/fixture-installer") } };
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(metadata) };
             }
@@ -41,8 +40,8 @@ internal static partial class Program
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(content) };
         });
         using var client = new HttpClient(handler); var updates = new GitHubUpdates(client);
-        var release = await updates.CheckAsync("0.7.0", "synthetic_credential", CancellationToken.None) ?? throw new IOException("New release was hidden.");
-        var installer = await updates.DownloadAsync(release, "0.7.0", "synthetic_credential", Path.Combine(directory, "download"), CancellationToken.None);
+        var release = await updates.CheckAsync("0.7.0", CancellationToken.None) ?? throw new IOException("New release was hidden.");
+        var installer = await updates.DownloadAsync(release, "0.7.0", Path.Combine(directory, "download"), CancellationToken.None);
         Assert(File.ReadAllBytes(installer).SequenceEqual(content), "Verified installer bytes changed.");
         using (var document = JsonDocument.Parse(metadata)) Assert(GitHubUpdates.ReadRelease(document.RootElement, "0.9.0") is null, "A downgrade was offered.");
         using (var document = JsonDocument.Parse(metadata.Replace("sha256:" + digest, "sha256:missing")))
@@ -53,18 +52,18 @@ internal static partial class Program
         using (var badClient = new HttpClient(badHandler))
         {
             var target = Path.Combine(directory, "bad-download");
-            try { await new GitHubUpdates(badClient).DownloadAsync(release, "0.7.0", "synthetic_credential", target, CancellationToken.None); throw new InvalidOperationException("Corrupt download accepted."); } catch (IOException) { }
+            try { await new GitHubUpdates(badClient).DownloadAsync(release, "0.7.0", target, CancellationToken.None); throw new InvalidOperationException("Corrupt download accepted."); } catch (IOException) { }
             Assert(!File.Exists(Path.Combine(target, release.AssetName)), "Corrupt bytes became an executable update.");
         }
         using (var hostileHandler = new UpdateFixtureTransport((request, _) => Task.FromResult(request.RequestUri!.AbsolutePath.EndsWith("assets/21") ? new HttpResponseMessage(HttpStatusCode.Redirect) { Headers = { Location = new Uri("https://untrusted.invalid/update") } } : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(metadata) })))
         using (var hostileClient = new HttpClient(hostileHandler))
         {
-            try { await new GitHubUpdates(hostileClient).DownloadAsync(release, "0.7.0", "synthetic_credential", Path.Combine(directory, "redirect"), CancellationToken.None); throw new InvalidOperationException("Untrusted redirect accepted."); } catch (IOException) { }
+            try { await new GitHubUpdates(hostileClient).DownloadAsync(release, "0.7.0", Path.Combine(directory, "redirect"), CancellationToken.None); throw new InvalidOperationException("Untrusted redirect accepted."); } catch (IOException) { }
         }
         using (var cancelled = new CancellationTokenSource())
         {
             cancelled.Cancel();
-            try { await updates.DownloadAsync(release, "0.7.0", "synthetic_credential", Path.Combine(directory, "cancelled"), cancelled.Token); throw new InvalidOperationException("Cancelled update continued."); } catch (OperationCanceledException) { }
+            try { await updates.DownloadAsync(release, "0.7.0", Path.Combine(directory, "cancelled"), cancelled.Token); throw new InvalidOperationException("Cancelled update continued."); } catch (OperationCanceledException) { }
         }
         // All installer/restart effects below are fixture adapters. No real Setup, registry change or desktop close occurs.
         foreach (var outcome in new[] { "success", "installer_failure", "tampered", "parent_open", "verify_failure" })

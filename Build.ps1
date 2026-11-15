@@ -13,7 +13,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Focused acceptance scenarios failed.' }
     if ($Publish) {
         $version = ([xml](Get-Content -LiteralPath (Join-Path $PSScriptRoot "Directory.Build.props") -Raw)).Project.PropertyGroup.Version
-        & dotnet publish src/Desktop/GitFlow.Desktop.csproj -c Release -r win-x64 --self-contained true -o "artifacts/$version/win-x64" -warnaserror
+        & dotnet publish src/Desktop/GitFlow.Desktop.csproj -c Release -r win-x64 --self-contained true -o "artifacts/$version/win-x64" -p:PublicDistribution=true -warnaserror
         if ($LASTEXITCODE -ne 0) { throw 'Standalone Windows publication failed.' }
         & dotnet publish tests/GitFlow.Acceptance.csproj -c Release -r win-x64 --self-contained true -o "artifacts/$version/verification-win-x64" -warnaserror
         if ($LASTEXITCODE -ne 0) { throw 'Standalone verification harness publication failed.' }

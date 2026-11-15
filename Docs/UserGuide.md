@@ -1,4 +1,4 @@
-# GitFlow 0.7.1 — operational contract
+# GitFlow 0.8.0 — operational contract
 
 ## Work Queue
 
@@ -35,6 +35,6 @@ Open Older desktop tasks (view only), then Load older tasks. Original database a
 
 Normal repository inspection, Changes, branch/worktree, LFS review/trust and diagnostic controls retain their existing guards. Existing publisher reservations still prevent unsafe standalone Git writes. Standalone Codex account diagnostics use their separate dedicated profile; they do not configure or execute the publisher. Older diagnostic choices can be read from the native archive and explicitly saved to desktop settings. No authentication or model request starts automatically.
 
-Close the old app before launching/upgrading this build with the same data directory. State stays outside installation. Installer/uninstaller retain the owned-payload manifest and quiescence guards and never remove projects, queues, caches, credentials or history. Installer lifecycle tests remain skipped, not passed. Updates require Settings > App updates > Check for updates, then Update and restart. No startup update checks, default service activation or Windows startup registration are added. See [update contract](ApplicationUpdates.md).
+Close the old app before launching/upgrading this build with the same data directory. State stays outside installation. Installer/uninstaller retain the owned-payload manifest and quiescence guards and never remove projects, queues, caches, credentials or history. Installer lifecycle tests remain skipped, not passed. Updates read the public Downloads repository anonymously; no GitHub account or saved Git credential is required. Existing 0.7.x installations can use the private transition release or manually install public Setup 0.8.0 once. Updates require Settings > App updates > Check for updates, then Update and restart. No startup update checks, default service activation or Windows startup registration are added. See [update contract](ApplicationUpdates.md).
 
 See [Queue unification checkpoint](QueueUnification.md) for exact builds, commands, evidence and remaining limits. The older Milestone5.md describes its historical 0.5.1 checkpoint; its native scheduler/manual review UI is retired in 0.6.0.
